@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMP Mulk Kertanegara - Official Portal</title>
+    
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        [x-cloak] { display: none !important; }
+        .hero-section { background-size: cover; background-position: center; transition: all 0.5s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans" x-data="schoolApp()">
+
+    <template x-if="!isLoggedIn">
+        <div class="fixed inset-0 z-[2000] flex items-center justify-center bg-blue-950 px-4">
+            <div class="bg-white p-12 rounded-[3rem] shadow-2xl w-full max-w-md text-center animate__animated animate__zoomIn">
+                <img :src="webData.logoUrl" class="w-32 mx-auto mb-6 drop-shadow-xl border-4 border-slate-50 rounded-full">
+                <h1 class="text-3xl font-black text-slate-800 tracking-tighter uppercase" x-text="webData.schoolName"></h1>
+                <p class="text-slate-400 mb-10 italic text-sm">Silahkan login untuk mengakses portal sekolah.</p>
+                
+                <button @click="loginWithGoogle()" class="w-full bg-white border-2 border-slate-100 flex items-center justify-center py-4 rounded-2xl hover:bg-slate-50 hover:border-blue-400 transition-all font-bold text-slate-700 shadow-md group">
+                    <svg class="w-6 h-6 mr-3" viewBox="0 0 48 48">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
+                        <path fill="none" d="M0 0h48v48H0z"></path>
+                    </svg>
+                    Masuk dengan Google
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <nav class="fixed w-full z-50 bg-white/90 backdrop-blur-md border-b px-6 py-4 flex justify-between items-center" x-show="isLoggedIn" x-cloak>
+        <div class="flex items-center gap-3">
+            <img :src="webData.logoUrl" class="w-10 rounded-full">
+            <span class="font-black text-blue-900 tracking-tighter uppercase" x-text="webData.schoolName"></span>
+        </div>
+        <div class="flex items-center gap-4">
+            <img :src="userProfilePic" class="w-8 h-8 rounded-full border border-blue-200">
+            <button @click="showPassModal = true" class="bg-slate-100 p-2 rounded-full w-10 h-10 text-slate-500 hover:bg-blue-600 hover:text-white transition"><i class="fas fa-cog"></i></button>
+            <button @click="logout()" class="text-red-500 font-bold text-xs bg-red-50 px-4 py-2 rounded-xl">Keluar</button>
+        </div>
+    </nav>
+
+    <main x-show="isLoggedIn" x-cloak>
+        <header class="hero-section h-screen flex items-center justify-center text-white text-center px-6 relative" 
+                :style="'background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url(' + webData.heroImg + ')'">
+            <div class="max-w-4xl animate__animated animate__fadeInUp z-10 text-center">
+                <img :src="webData.logoUrl" class="w-48 mx-auto mb-10 drop-shadow-2xl animate__animated animate__pulse animate__infinite">
+                <h2 class="text-5xl md:text-8xl font-black mb-6 uppercase tracking-tighter leading-none" x-text="webData.heroTitle"></h2>
+                <p class="text-xl md:text-3xl text-blue-50 mb-12 italic font-light" x-text="webData.heroSubtitle"></p>
+                <button @click="sendWA()" class="bg-green-500 hover:bg-green-600 px-12 py-5 rounded-full font-black shadow-2xl transition transform hover:scale-105 active:scale-95 uppercase">
+                    <i class="fab fa-whatsapp text-2xl mr-2"></i> Hubungi Kami
+                </button>
+            </div>
+        </header>
+        </main>
+
+    <script>
+        // ISI FIREBASE CONFIG ANDA DI SINI
+        const firebaseConfig = {
+            apiKey: "AIzaSy...",
+            authDomain: "proyek-anda.firebaseapp.com",
+            projectId: "proyek-anda",
+            storageBucket: "proyek-anda.appspot.com",
+            messagingSenderId: "123456",
+            appId: "1:123456:web:abcd"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const provider = new firebase.auth.GoogleAuthProvider();
+
+        function schoolApp() {
+            return {
+                isLoggedIn: false,
+                isAdmin: false,
+                showPassModal: false,
+                inputPass: '',
+                userProfilePic: '',
+                
+                webData: {
+                    schoolName: 'SMP MULK',
+                    logoUrl: 'https://i.ibb.co/LhbV4P5/download.jpg',
+                    heroImg: 'https://images.unsplash.com/photo-1523050853064-8504f2f40fd5?auto=format&fit=crop&w=1200',
+                    heroTitle: 'MASA DEPAN CERAH',
+                    heroSubtitle: 'Where Learning is Fun',
+                    history: 'SMP Mulk adalah sekolah modern...',
+                    gallery: []
+                },
+
+                init() {
+                    const saved = localStorage.getItem('mulkControl_v2');
+                    if(saved) this.webData = JSON.parse(saved);
+                    
+                    // Cek status login Firebase
+                    auth.onAuthStateChanged((user) => {
+                        if (user) {
+                            this.isLoggedIn = true;
+                            this.userProfilePic = user.photoURL;
+                        } else {
+                            this.isLoggedIn = false;
+                        }
+                    });
+                },
+
+                async loginWithGoogle() {
+                    try {
+                        await auth.signInWithPopup(provider);
+                    } catch (error) {
+                        alert("Gagal Login: " + error.message);
+                    }
+                },
+
+                async logout() {
+                    await auth.signOut();
+                    this.isAdmin = false;
+                },
+
+                checkAdminPass() {
+                    if(this.inputPass === 'rahman135') {
+                        this.isAdmin = true;
+                        this.showPassModal = false;
+                        this.inputPass = '';
+                    } else { alert('Sandi Salah!'); }
+                },
+
+                saveData() {
+                    localStorage.setItem('mulkControl_v2', JSON.stringify(this.webData));
+                    alert('Data Tersimpan!');
+                    this.isAdmin = false;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
